@@ -3,8 +3,10 @@ from __future__ import annotations
 import io
 from datetime import timedelta
 from pathlib import Path
+from typing import ClassVar
 from unittest.mock import patch
 
+from curl_cffi import CurlError
 from django.core.management import call_command
 from django.test import TestCase
 from django.utils import timezone
@@ -72,7 +74,7 @@ class LinkedInParseListingTests(TestCase):
 
 
 class LinkedInParseDetailTests(TestCase):
-    BASE = {
+    BASE: ClassVar[dict[str, str]] = {
         "url": "https://id.linkedin.com/jobs/view/flutter-4419429587",
         "job_id": "4419429587",
         "title": "Flutter",
@@ -464,6 +466,11 @@ class HimalayasCrawlTests(TestCase):
             )
         return out, req
 
+    def test_fetch_error_is_logged_not_raised(self):
+        with self.assertLogs("jobs.scrapers.himalayas", "ERROR"):
+            out, _ = self._crawl([CurlError("boom")])
+        self.assertEqual(out, [])
+
     def test_skips_expired_and_duplicate_jobs(self):
         page = {
             "jobs": [
@@ -643,11 +650,11 @@ class JobBriefSerializerExpiryTests(TestCase):
 
 class ExtractJobSkillsTaskTests(TestCase):
     def _make_job(self, **kwargs):
-        defaults = dict(
-            url="https://id.indeed.com/viewjob?jk=skilltest",
-            title="Backend Engineer",
-            description="We need Python and Django experience plus teamwork.",
-        )
+        defaults = {
+            "url": "https://id.indeed.com/viewjob?jk=skilltest",
+            "title": "Backend Engineer",
+            "description": "We need Python and Django experience plus teamwork.",
+        }
         defaults.update(kwargs)
         return Job.objects.create(**defaults)
 

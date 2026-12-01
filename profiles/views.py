@@ -1,3 +1,5 @@
+import logging
+
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
@@ -17,6 +19,8 @@ from profiles.consts import Status
 from profiles.models import Preference, Profile
 from profiles.services import ingest_linkedin
 from profiles.tasks import crawl_linkedin_for_profile
+
+logger = logging.getLogger(__name__)
 
 
 class ProfileListView(SuperuserRequiredMixin, View):
@@ -88,6 +92,7 @@ class ProfileDetailView(SuperuserRequiredMixin, View):
             try:
                 result = ingest_linkedin(linkedin_raw)
             except Exception as exc:
+                logger.exception("LinkedIn ingest failed for profile=%s", profile.pk)
                 messages.error(request, f"LinkedIn ingest failed: {exc}")
                 profile.linkedin_raw = linkedin_raw
                 profile.save(update_fields=update_fields + ["linkedin_raw"])
@@ -156,6 +161,9 @@ class ProfileRegenerateFullProfileView(SuperuserRequiredMixin, View):
         try:
             result = ingest_linkedin(profile.linkedin_raw)
         except Exception as exc:
+            logger.exception(
+                "Regenerate full_profile failed for profile=%s", profile.pk
+            )
             messages.error(request, f"Regenerate failed: {exc}")
             return redirect("profile_detail", pk=profile.pk)
 

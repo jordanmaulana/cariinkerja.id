@@ -1,3 +1,5 @@
+from typing import ClassVar
+
 from django.contrib import admin
 
 from jobs.models import Job, SkillMapPage, SkillMapSnapshot
@@ -24,9 +26,9 @@ class SkillMapPageAdmin(admin.ModelAdmin):
     list_display = ("title", "slug", "is_published", "min_jobs", "latest_job_count")
     list_filter = ("is_published",)
     search_fields = ("title", "slug", "match_words")
-    prepopulated_fields = {"slug": ("title",)}
+    prepopulated_fields: ClassVar[dict[str, tuple[str, ...]]] = {"slug": ("title",)}
     readonly_fields = ("id", "created_on", "updated_on")
-    actions = ["refresh_now"]
+    actions = ("refresh_now",)
 
     @admin.display(description="jobs (latest)")
     def latest_job_count(self, obj):

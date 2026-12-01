@@ -12,7 +12,7 @@ class CrawlHealthTarget(BaseModel):
 
     class Meta:
         app_label = "jobs"
-        ordering = ["label"]
+        ordering = ("label",)
 
     def __str__(self):
         return f"{self.label} ({self.source})"
@@ -40,8 +40,8 @@ class Job(models.Model):
     updated_on = models.DateTimeField(auto_now=True)
 
     class Meta:
-        ordering = ["-created_on"]
-        indexes = [models.Index(fields=["created_on"])]
+        ordering = ("-created_on",)
+        indexes = (models.Index(fields=["created_on"]),)
 
     def __str__(self):
         return f"{self.id}"
@@ -71,7 +71,7 @@ class SkillMapPage(BaseModel):
 
     class Meta:
         app_label = "jobs"
-        ordering = ["title"]
+        ordering = ("title",)
 
     def __str__(self):
         return self.title
@@ -93,12 +93,12 @@ class SkillMapSnapshot(BaseModel):
 
     class Meta:
         app_label = "jobs"
-        ordering = ["-computed_on"]
-        constraints = [
+        ordering = ("-computed_on",)
+        constraints = (
             models.UniqueConstraint(
                 fields=["page", "computed_on"], name="uniq_skillmap_snapshot_per_day"
-            )
-        ]
+            ),
+        )
 
     def __str__(self):
         return f"{self.page} @ {self.computed_on}"

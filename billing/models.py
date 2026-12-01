@@ -33,7 +33,7 @@ class Plan(BaseModel):
 
     class Meta:
         app_label = "billing"
-        ordering = ["price"]
+        ordering = ("price",)
 
     def __str__(self):
         return f"{self.name} (Rp {self.price:,})"
@@ -72,11 +72,11 @@ class Subscription(BaseModel):
 
     class Meta:
         app_label = "billing"
-        indexes = [
+        indexes = (
             models.Index(fields=["profile", "status"]),
             models.Index(fields=["payment_ref"]),
             models.Index(fields=["status", "expires_at"]),
-        ]
+        )
 
     def __str__(self):
         return f"{self.profile_id} → {self.plan_id} [{self.status}]"

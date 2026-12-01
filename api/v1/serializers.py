@@ -84,7 +84,7 @@ class UserSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ["id", "email", "full_name", "onboarded"]
+        fields = ("id", "email", "full_name", "onboarded")
 
     def _profile(self, user):
         return getattr(user, "profile", None)
@@ -105,7 +105,7 @@ class ProfileSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Profile
-        fields = [
+        fields = (
             "full_name",
             "suggested_full_name",
             "phone",
@@ -119,14 +119,14 @@ class ProfileSerializer(serializers.ModelSerializer):
             "linkedin_ingested_at",
             "cv_text",
             "cv_next_edit_at",
-        ]
-        read_only_fields = [
+        )
+        read_only_fields = (
             "open_to_work",
             "whitelist",
             "linkedin_quality_ok",
             "linkedin_quality_reason",
             "linkedin_ingested_at",
-        ]
+        )
 
     def get_onboarded(self, profile):
         return bool(profile.full_name)
@@ -258,7 +258,7 @@ class JobBriefSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Job
-        fields = [
+        fields = (
             "id",
             "title",
             "company",
@@ -268,7 +268,7 @@ class JobBriefSerializer(serializers.ModelSerializer):
             "remote_option",
             "is_expired",
             "source",
-        ]
+        )
 
     def get_is_expired(self, obj) -> bool:
         return bool(obj.expires_at and obj.expires_at <= timezone.now())
@@ -277,7 +277,7 @@ class JobBriefSerializer(serializers.ModelSerializer):
 class PreferenceBriefSerializer(serializers.ModelSerializer):
     class Meta:
         model = Preference
-        fields = ["id", "title"]
+        fields = ("id", "title")
 
 
 class PreferenceSerializer(serializers.ModelSerializer):
@@ -296,7 +296,7 @@ class PreferenceSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Preference
-        fields = [
+        fields = (
             "id",
             "title",
             "job_type",
@@ -305,14 +305,14 @@ class PreferenceSerializer(serializers.ModelSerializer):
             "status",
             "created_on",
             "updated_on",
-        ]
-        read_only_fields = [
+        )
+        read_only_fields = (
             "id",
             "crawl_urls",
             "status",
             "created_on",
             "updated_on",
-        ]
+        )
 
     def validate_title(self, value):
         # Unchanged title on edit skips the (paid, networked) check.
@@ -327,7 +327,7 @@ class AssessmentSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Assessment
-        fields = [
+        fields = (
             "id",
             "status",
             "score",
@@ -339,7 +339,7 @@ class AssessmentSerializer(serializers.ModelSerializer):
             "soft_skill_gap",
             "hard_skill_match",
             "hard_skill_gap",
-        ]
+        )
 
 
 class AssessmentStatusUpdateSerializer(serializers.Serializer):
@@ -351,14 +351,14 @@ class PlanSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Plan
-        fields = [
+        fields = (
             "id",
             "name",
             "price",
             "effective_price",
             "preference_limit",
             "duration_days",
-        ]
+        )
 
     def get_effective_price(self, plan):
         request = self.context.get("request")
@@ -375,7 +375,7 @@ class SubscriptionSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Subscription
-        fields = [
+        fields = (
             "id",
             "plan",
             "status",
@@ -383,7 +383,7 @@ class SubscriptionSerializer(serializers.ModelSerializer):
             "expires_at",
             "payment_link",
             "created_on",
-        ]
+        )
 
 
 class CheckoutSerializer(serializers.Serializer):

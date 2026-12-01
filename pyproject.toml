@@ -29,3 +29,8 @@ dependencies = [
     "pypdf>=7.1.1",
     "sentry-sdk>=3.0.1",
 ]
+
+[tool.ruff.lint]
+# Django-generated; makemigrations rewrites them in this style every time.
+# Lint only: `ruff format` still formats them.
+exclude = ["*/migrations/*"]

@@ -25,7 +25,7 @@ from curl_cffi import requests as cffi_requests
 from django.conf import settings
 
 from jobs.consts import JobType, RemoteOption
-from jobs.scrapers.dealls import _request_json
+from jobs.scrapers.dealls import FETCH_ERRORS, _request_json
 from jobs.scrapers.filters import is_blocked_company
 
 logger = logging.getLogger(__name__)
@@ -122,7 +122,7 @@ def crawl(
                 time.sleep(sleep + random.uniform(0, 0.3))
             try:
                 payload = _request_json(client, _page_url(url, page))
-            except Exception as exc:
+            except FETCH_ERRORS as exc:
                 logger.error("listing fetch failed: page=%d — %s", page, exc)
                 break
             jobs = payload.get("jobs") or []

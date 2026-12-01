@@ -29,6 +29,7 @@ from bs4 import BeautifulSoup
 from curl_cffi import requests as cffi_requests
 
 from jobs.consts import JobType, RemoteOption
+from jobs.scrapers.dealls import FETCH_ERRORS
 from jobs.scrapers.filters import is_blocked_company
 
 logger = logging.getLogger(__name__)
@@ -129,7 +130,7 @@ def _request(client: cffi_requests.Session, url: str) -> str:
             return resp.text
         except LinkedInBlock:
             raise
-        except Exception as exc:
+        except FETCH_ERRORS as exc:
             last_exc = exc
             backoff = (2**attempt) + random.uniform(0, 0.5)
             logger.warning(
@@ -334,7 +335,7 @@ def crawl(
                     "LinkedIn block on listing %s — aborting: %s", listing_url, exc
                 )
                 break
-            except Exception as exc:
+            except FETCH_ERRORS as exc:
                 logger.error("listing fetch failed: %s — %s", listing_url, exc)
                 break
             cards = parse_listing(listing_html)
@@ -352,7 +353,7 @@ def crawl(
                         "LinkedIn block on detail %s — aborting: %s", detail_url, exc
                     )
                     return
-                except Exception as exc:
+                except FETCH_ERRORS as exc:
                     logger.error("detail fetch failed: %s — %s", detail_url, exc)
                     continue
                 parsed = parse_detail(detail_html, card)

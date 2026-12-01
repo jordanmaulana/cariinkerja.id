@@ -21,6 +21,7 @@ from collections.abc import Iterator
 from urllib.parse import parse_qsl, urlencode, urlparse
 
 from bs4 import BeautifulSoup
+from curl_cffi import CurlError
 from curl_cffi import requests as cffi_requests
 
 from jobs.consts import JobType, RemoteOption
@@ -38,6 +39,9 @@ DEFAULT_SLEEP = 1.5
 RETRY_STATUSES = {429, 500, 502, 503, 504}
 MAX_RETRIES = 3
 IMPERSONATE = "chrome131"
+# What a failed fetch raises: curl transport/HTTP errors, our retryable-status
+# RuntimeError, and a bad body (JSON or text decode -> ValueError).
+FETCH_ERRORS = (CurlError, RuntimeError, ValueError)
 PAGE_LIMIT = 18
 
 # Dealls employment type values → our JobType. Note: "freelance" has no direct
@@ -77,7 +81,7 @@ def _request_json(client: cffi_requests.Session, url: str) -> dict:
                 raise RuntimeError(f"retryable status {resp.status_code}")
             resp.raise_for_status()
             return resp.json()
-        except Exception as exc:
+        except FETCH_ERRORS as exc:
             last_exc = exc
             backoff = (2**attempt) + random.uniform(0, 0.5)
             logger.warning(
@@ -233,7 +237,7 @@ def crawl(
         for page in range(1, max_pages + 1):
             try:
                 payload = _request_json(client, _list_api_url(url, page))
-            except Exception as exc:
+            except FETCH_ERRORS as exc:
                 logger.error("listing fetch failed: page=%d — %s", page, exc)
                 break
             slugs = parse_listing(payload)
@@ -245,7 +249,7 @@ def crawl(
                 time.sleep(sleep + random.uniform(0, 0.3))
                 try:
                     result = fetch_detail(client, slug)
-                except Exception as exc:
+                except FETCH_ERRORS as exc:
                     logger.error("detail fetch failed: slug=%s — %s", slug, exc)
                     continue
                 if not result:

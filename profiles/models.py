@@ -48,9 +48,7 @@ class Profile(BaseModel):
 
     class Meta:
         app_label = "profiles"
-        indexes = [
-            models.Index(fields=["linkedin_quality_ok"]),
-        ]
+        indexes = (models.Index(fields=["linkedin_quality_ok"]),)
 
     @property
     def cv_next_edit_at(self):
@@ -80,6 +78,4 @@ class Preference(BaseModel):
 
     class Meta:
         app_label = "profiles"
-        indexes = [
-            models.Index(fields=["status"]),
-        ]
+        indexes = (models.Index(fields=["status"]),)

@@ -1,4 +1,5 @@
 from datetime import timedelta
+from typing import ClassVar
 from unittest.mock import MagicMock, patch
 
 from django.contrib.auth.models import User
@@ -1141,7 +1142,7 @@ class SkillsParityTests(TestCase):
         "Jane Doe\nSoftware Engineer\n\nAbout\nEngineer.\n\n"
         "Skills\nPython\nEndorsed by 12 people\nDjango\nEndorsed by 5 people"
     )
-    APIFY_ITEM = {
+    APIFY_ITEM: ClassVar[dict[str, object]] = {
         "fullName": "Jane Doe",
         "about": "Engineer.",
         "skills": ["Python", "Django"],
