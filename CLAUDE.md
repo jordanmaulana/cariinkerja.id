@@ -2,6 +2,8 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+Shared conventions for all agents (read first): @AGENTS.md
+
 ## Stack
 
 - Django 5.2, Python ≥3.10, DRF (`rest_framework` + `rest_framework.authtoken`). DRF defaults: `TokenAuthentication` + `IsAuthenticated` (`core/settings.py`).
@@ -170,17 +172,3 @@ Consequence: the post-payment crawl is the *only* crawl a paying user gets on ac
 - DRF surface (consumed by the SPA) is at `api/v1/urls.py` — **top-level `api` package**, mounted at `/api/v1/`; impls split per domain (`auth_api.py`, `profiles_api.py`, `preferences_api.py`, `assessments_api.py`, `billing_api.py`, `payments_api.py`, `dashboard_api.py`, `landing_api.py`). Endpoints: public landing stats, auth (Google + token + `me`/`logout`), profile (`me/`, `cv/`)/onboarding, preferences, assessments, `payment-gate/`, plans, subscriptions (`me/`, `stream/` SSE, `checkout/`, `upgrade-quote/`, `cancel-pending/`, `<pk>/recheck/`), Mayar webhook, dashboard stats.
 - Templates live at the project-root `templates/` dir (configured via `TEMPLATES.DIRS`), not per-app.
 - `core/api/` holds only stale `__pycache__` — no live source. Ignore it; don't add endpoints there.
-
-## Conventions
-
-- Use `BaseModel` for new models so PKs stay BSON ObjectIds and audit fields are uniform.
-- Each app declares `app_label` explicitly in `Meta` (mirrors existing models).
-- Templates go in the project-root `templates/` dir, not per-app.
-- New REST endpoints register under `api/v1/urls.py` (top-level `api` package), not at the project root or under `core/`.
-- All OpenAI calls go through `core.openai.get_prompt_manager()` — don't instantiate `openai.OpenAI` directly in new code.
-- The `verdict` field on Assessment is **Bahasa Indonesia, casual, "kamu"** by design. The assessor prompt also encodes a job-type / remote-option mismatch rule (cap score ~30 for one mismatch, ~15 for both, and say so in the verdict). Preserve both when editing `assessment/services.py`.
-- `core.auth.EmailBackend` allows email-based login; preserve that contract when touching auth flows.
-- The Celery pipeline gates crawls on **ACTIVE Subscription OR `profile.whitelist`**, not just Preference status — don't loosen this without intent.
-- Scrapers must degrade gracefully: log + skip a bad posting, log + `break` on a block, never raise out of `crawl()`. `crawl_health_check` depends on those log records to explain failures.
-- Custom template tag lib: `core/templatetags/format_number.py` — load with `{% load format_number %}`.
-- `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, DB, Celery/Redis, OpenAI, Mayar, Google OAuth, Discord, SMTP (`EMAIL_*`, `DEFAULT_FROM_EMAIL`), `SITE_URL`, `FRONTEND_URL`, `APIFY_TOKEN`, and CORS/CSRF origins are read from env (see `.env.example` — note it currently omits `APIFY_TOKEN`, which `core/settings.py` does read). `SECRET_KEY` falls back to a hardcoded `django-insecure-` dev value; production boot raises `RuntimeError` if `DEBUG=False` and that fallback is still in use — never rely on that fallback in prod.

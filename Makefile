@@ -14,6 +14,9 @@ lint:
 	uv run ruff format .
 	uv run ruff check . --fix
 
+weblint:
+	cd frontend && pnpm run lint
+
 dev:
 	uv run manage.py runserver 8000
 
