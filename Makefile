@@ -41,6 +41,12 @@ beat:
 shell:
 	docker compose --env-file .env.docker exec backend bash
 
+log-backend:
+	docker compose --env-file .env.docker logs -f --tail=200 backend
+
+log-worker:
+	docker compose --env-file .env.docker logs -f --tail=200 worker
+
 dock:
 	docker compose --env-file .env.docker down
 	docker compose --env-file .env.docker build

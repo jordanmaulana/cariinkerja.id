@@ -41,6 +41,8 @@ make beat       # celery beat (DatabaseScheduler)
 make audit      # cd frontend && pnpm audit fix
 make dock       # docker compose down/build/up -d --env-file .env.docker (then tails logs)
 make shell      # bash into the running compose backend container
+make log-backend  # follow compose backend logs (last 200 lines)
+make log-worker   # follow compose worker logs (last 200 lines)
 ```
 
 There is **no `make test`** — run Django's test runner directly.
