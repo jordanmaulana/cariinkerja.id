@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import {
   GithubMark,
   LinkedinMark,
-} from "@/features/landing/components/brand-marks";
+} from "@/components/brand/brand-marks";
 
 export function SiteHeader() {
   return (

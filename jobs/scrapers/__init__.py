@@ -3,6 +3,7 @@ from __future__ import annotations
 from types import ModuleType
 from urllib.parse import urlparse
 
+from jobs.consts import Source
 from jobs.scrapers import (
     dealls,
     himalayas,
@@ -10,7 +11,6 @@ from jobs.scrapers import (
     linkedin,
     workable,
 )
-from profiles.consts import Source
 
 
 def scraper_for_url(url: str) -> tuple[ModuleType | None, str | None]:

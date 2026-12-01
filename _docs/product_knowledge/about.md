@@ -64,7 +64,7 @@ Today: **Indeed** and **JobStreet** (the two largest job boards in Indonesia). W
 
 A few things we believe, and act on:
 
-**Don't sell to people who can't afford it.** If subscribing would make your money situation worse, **don't subscribe.** Use the free tier, get your footing first. See [Before You Buy](beforeyoubuy.md) for the full version of this.
+**Don't sell to people who can't afford it.** If subscribing would make your money situation worse, **don't subscribe.** Use the free tier, get your footing first. See [Before You Buy](../../beforeyoubuy.md) for the full version of this.
 
 **Empty LinkedIn = bad assessments.** Garbage in, garbage out. Before you sign up, fill in your skills, write an honest "About," list real responsibilities under each role. Don't just put job titles. The quality of your matches is bounded by the quality of your profile.
 
@@ -84,4 +84,4 @@ Live, in production, used by paying Indonesian job seekers every day. Public sig
 
 Questions, bug reports, feature ideas: open an issue on this repo. Security disclosures: see [SECURITY.md](SECURITY.md).
 
-Before you buy: please read [Before You Buy](beforeyoubuy.md).
+Before you buy: please read [Before You Buy](../../beforeyoubuy.md).

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-import { SiteFooter } from "@/features/landing/components/site-footer";
-import { SiteHeader } from "@/features/landing/components/site-header";
+import { SiteFooter } from "@/components/layout/site-footer";
+import { SiteHeader } from "@/components/layout/site-header";
 import { LEGAL_LAST_UPDATED } from "@/features/legal/consts";
 
 export function LegalPage({

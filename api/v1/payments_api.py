@@ -5,16 +5,17 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
-from billing.models import Subscription, SubscriptionStatus
+from billing.consts import SubscriptionStatus
+from billing.models import Subscription
+from billing.services import (
+    activate_subscription,
+    cancel_pending_subscription,
+)
 from core.payments.mayar import (
     PAID_STATUSES,
     MayarError,
     get_payment_status,
     verify_webhook,
-)
-from core.payments.subscriptions import (
-    activate_subscription,
-    cancel_pending_subscription,
 )
 
 logger = logging.getLogger(__name__)

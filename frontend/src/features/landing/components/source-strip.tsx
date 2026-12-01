@@ -1,7 +1,7 @@
 import {
   LinkedinMark,
   MonogramMark,
-} from "@/features/landing/components/brand-marks";
+} from "@/components/brand/brand-marks";
 import { useInView } from "@/features/landing/hooks";
 import { cn } from "@/lib/utils";
 

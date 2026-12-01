@@ -16,7 +16,16 @@ from api.v1.serializers import (
     PlanSerializer,
     SubscriptionSerializer,
 )
-from billing.models import Plan, Subscription, SubscriptionStatus, effective_price
+from billing.consts import SubscriptionStatus
+from billing.models import Plan, Subscription, effective_price
+from billing.services import (
+    activate_subscription,
+    cancel_pending_subscription,
+)
+from billing.tasks import (
+    CHECKOUT_POLL_INTERVAL_SECONDS,
+    poll_subscription_after_checkout,
+)
 from billing.upgrades import (
     UpgradeNotAllowed,
     compute_upgrade_quote,
@@ -28,16 +37,8 @@ from core.payments.mayar import (
     create_payment_link,
     get_payment_status,
 )
-from core.payments.subscriptions import (
-    activate_subscription,
-    cancel_pending_subscription,
-)
 from core.realtime import _client as redis_client
 from core.realtime import user_channel
-from core.tasks import (
-    CHECKOUT_POLL_INTERVAL_SECONDS,
-    poll_subscription_after_checkout,
-)
 from profiles.consts import Status as PreferenceStatus
 from profiles.models import Preference
 

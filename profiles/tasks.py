@@ -46,9 +46,12 @@ def crawl_linkedin_for_profile(
     linkedin_raw at onboarding, so only the LLM clean-up runs here.
     """
     from profiles.consts import Status
-    from profiles.methods import crawl_and_ingest_linkedin, ingest_raw_profile
     from profiles.models import Profile
-    from profiles.services import prepare_preference_for_payment
+    from profiles.services import (
+        crawl_and_ingest_linkedin,
+        ingest_raw_profile,
+        prepare_preference_for_payment,
+    )
 
     profile = Profile.objects.get(pk=profile_id)
     if profile.linkedin_url:

@@ -56,3 +56,15 @@ export type AssessmentListPage = {
   num_pages: number;
   results: Assessment[];
 };
+
+// URL search params of /assessments/ (also carried into the detail page).
+export type AssessmentsSearch = {
+  status?: AssessmentStatus[];
+  status_all?: boolean;
+  job_type?: JobType[];
+  remote_option?: RemoteOption[];
+  min_score?: number;
+  q?: string;
+  preference?: string;
+  page?: number;
+};

@@ -10,23 +10,13 @@ import {
   type RemoteOption,
 } from "@/features/jobs/consts";
 import { checkJobTitle } from "@/features/preferences/api";
+import type { OnboardingPayload } from "@/features/profile/types";
 import { ApiError } from "@/lib/api";
 
 // Mirrors RESUME_MAX_BYTES in profiles/services.py.
 const RESUME_MAX_BYTES = 5 * 1024 * 1024;
 
 type ProfileSource = "linkedin" | "resume";
-
-export type OnboardingPayload = {
-  full_name: string;
-  phone: string;
-  linkedin_url: string;
-  resume: File | null;
-  bio: string;
-  title: string;
-  job_type: JobType[];
-  remote_option: RemoteOption[];
-};
 
 type Props = {
   initialFullName?: string;

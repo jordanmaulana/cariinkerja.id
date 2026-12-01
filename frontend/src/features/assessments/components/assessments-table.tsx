@@ -23,7 +23,7 @@ import type {
   AssessmentStatus,
 } from "@/features/assessments/types";
 import { JOB_TYPE_LABEL, REMOTE_LABEL } from "@/features/jobs/consts";
-import type { AssessmentsSearch } from "@/routes/assessments.index";
+import type { AssessmentsSearch } from "@/features/assessments/types";
 
 type Props = {
   rows: Assessment[];

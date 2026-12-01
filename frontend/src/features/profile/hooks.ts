@@ -4,8 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useSetAtom } from "jotai";
 
 import { ApiError } from "@/lib/api";
-import { getProfile, submitOnboarding } from "@/features/auth/api";
-import type { OnboardingPayload } from "@/features/auth/components/onboarding-form";
+import { getProfile, submitOnboarding } from "@/features/profile/api";
+import type { OnboardingPayload } from "@/features/profile/types";
 import { userAtom } from "@/features/auth/state";
 
 // Invalidated by the "profile.ingested" realtime event.

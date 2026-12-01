@@ -6,8 +6,8 @@ import { FeatureList } from "@/features/landing/components/feature-list";
 import { Hero } from "@/features/landing/components/hero";
 import { LandingStats } from "@/features/landing/components/landing-stats";
 import { Pricing } from "@/features/landing/components/pricing";
-import { SiteFooter } from "@/features/landing/components/site-footer";
-import { SiteHeader } from "@/features/landing/components/site-header";
+import { SiteFooter } from "@/components/layout/site-footer";
+import { SiteHeader } from "@/components/layout/site-header";
 import { SourceStrip } from "@/features/landing/components/source-strip";
 import { Testimonials } from "@/features/landing/components/testimonials";
 

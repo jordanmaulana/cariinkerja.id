@@ -2,15 +2,15 @@
 
 Example:
 
-    uv run manage.py crawl_linkedin <profile_id>
+    uv run manage.py ingest_profile <profile_id>
 """
 
 from __future__ import annotations
 
 from django.core.management.base import BaseCommand, CommandError
 
-from profiles.methods import crawl_and_ingest_linkedin
 from profiles.models import Profile
+from profiles.services import crawl_and_ingest_linkedin
 
 
 class Command(BaseCommand):

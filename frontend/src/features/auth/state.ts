@@ -1,6 +1,6 @@
 import { atom } from "jotai";
 
-import { getToken } from "@/features/auth/api";
+import { getToken } from "@/lib/api";
 import type { AuthUser } from "@/features/auth/types";
 
 export const tokenAtom = atom<string | null>(

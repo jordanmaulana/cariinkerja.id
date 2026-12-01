@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { OnboardingForm } from "@/features/auth/components/onboarding-form";
+import { OnboardingForm } from "@/features/profile/components/onboarding-form";
 import {
   useOnboardingSubmit,
   useProfilePrefill,
-} from "@/features/auth/hooks";
+} from "@/features/profile/hooks";
 
 export const Route = createFileRoute("/onboarding")({
   head: () => ({ meta: [{ title: "Lengkapi Profil — cariinkerja.id" }] }),

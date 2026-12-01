@@ -10,14 +10,25 @@ export class ApiError extends Error {
 
 export type ApiInit = RequestInit & { skipAuth?: boolean };
 
-const API_BASE = `${import.meta.env.VITE_API_URL ?? ""}/api/v1`;
+export const API_BASE = `${import.meta.env.VITE_API_URL ?? ""}/api/v1`;
+
+const TOKEN_KEY = "token";
+
+export function getToken(): string | null {
+  return typeof window === "undefined" ? null : localStorage.getItem(TOKEN_KEY);
+}
+
+export function setToken(token: string) {
+  localStorage.setItem(TOKEN_KEY, token);
+}
+
+export function clearToken() {
+  localStorage.removeItem(TOKEN_KEY);
+}
 
 export async function api<T>(path: string, init?: ApiInit): Promise<T> {
   const { skipAuth, ...rest } = init ?? {};
-  const token =
-    !skipAuth && typeof window !== "undefined"
-      ? localStorage.getItem("token")
-      : null;
+  const token = skipAuth ? null : getToken();
   const headers: Record<string, string> = {
     // FormData: the browser sets multipart Content-Type with its boundary.
     ...(rest.body instanceof FormData

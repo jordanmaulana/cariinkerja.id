@@ -5,24 +5,21 @@ from django.contrib.auth.views import LogoutView
 from django.urls import include, path
 from django.views.generic import RedirectView
 
+from billing.views import (
+    PlanCreateView,
+    PlanDeleteView,
+    PlanListView,
+    PlanUpdateView,
+    SubscriptionDetailView,
+    SubscriptionListView,
+)
 from core.views import (
     AdminLoginView,
     DashboardChartsFragmentView,
     DashboardRecentAssessmentsFragmentView,
     DashboardTopProfilesFragmentView,
     DashboardView,
-    PlanCreateView,
-    PlanDeleteView,
-    PlanListView,
-    PlanUpdateView,
-    PreferenceCrawlNowView,
-    PreferenceDetailView,
-    PreferenceListView,
-    PreferenceRegenerateAllUrlsView,
-    PreferenceRegenerateUrlsView,
     SmtpTestView,
-    SubscriptionDetailView,
-    SubscriptionListView,
 )
 from jobs.views import (
     CrawlHealthCreateView,
@@ -30,6 +27,13 @@ from jobs.views import (
     CrawlHealthListView,
     CrawlHealthRunView,
     CrawlHealthUpdateView,
+)
+from profiles.views import (
+    PreferenceCrawlNowView,
+    PreferenceDetailView,
+    PreferenceListView,
+    PreferenceRegenerateAllUrlsView,
+    PreferenceRegenerateUrlsView,
 )
 
 urlpatterns = [

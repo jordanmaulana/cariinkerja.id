@@ -4,7 +4,7 @@ from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views import View
 
-from core.views import SuperuserRequiredMixin
+from core.mixins import SuperuserRequiredMixin
 from jobs.consts import JobType
 from jobs.forms import CrawlHealthTargetForm
 from jobs.models import CrawlHealthTarget, Job

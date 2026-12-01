@@ -10,14 +10,15 @@ from django.utils import timezone
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
 
-from billing.models import Plan, Subscription, SubscriptionStatus, effective_price
+from billing.consts import SubscriptionStatus
+from billing.models import Plan, Subscription, effective_price
+from billing.services import activate_subscription
 from billing.upgrades import (
     UpgradeNotAllowed,
     compute_upgrade_quote,
     prorate_upgrade,
 )
 from core.payments.mayar import MayarError, create_payment_link
-from core.payments.subscriptions import activate_subscription
 from profiles.consts import Status as PreferenceStatus
 from profiles.models import Preference, Profile
 
@@ -484,7 +485,7 @@ class ActivateUpgradeTests(TestCase):
         self.basic = Plan.objects.create(name="Basic", price=99000, preference_limit=1)
         self.pro = Plan.objects.create(name="Pro", price=159000, preference_limit=3)
 
-    @patch("core.payments.subscriptions.crawl_and_assess_preference")
+    @patch("billing.services.crawl_and_assess_preference")
     def test_activate_upgrade_grants_bonus_and_replaces_old(self, crawl):
         now = timezone.now()
         old = Subscription.objects.create(
@@ -521,7 +522,7 @@ class ActivateUpgradeTests(TestCase):
         # crawl task NOT queued (preferences already RUNNING)
         crawl.delay.assert_not_called()
 
-    @patch("core.payments.subscriptions.crawl_and_assess_preference")
+    @patch("billing.services.crawl_and_assess_preference")
     def test_activate_fresh_unchanged(self, crawl):
         Preference.objects.create(
             profile=self.profile,
@@ -543,7 +544,7 @@ class ActivateUpgradeTests(TestCase):
         self.assertAlmostEqual(elapsed, 30 * 86400, delta=5)
         crawl.delay.assert_called_once()
 
-    @patch("core.payments.subscriptions.crawl_and_assess_preference")
+    @patch("billing.services.crawl_and_assess_preference")
     def test_activate_fills_missing_crawl_urls_and_queues(self, crawl):
         # A paid pref that reached WAITING_PAYMENT with empty crawl_urls (e.g. via
         # the admin manual path) must still be backfilled and crawled, not skipped.
@@ -581,7 +582,7 @@ class ExpireSubscriptionsTests(TestCase):
         )
 
     def test_past_expiry_active_flips_to_expired(self):
-        from core.tasks import expire_subscriptions
+        from billing.tasks import expire_subscriptions
 
         sub = self._sub(SubscriptionStatus.ACTIVE, timezone.now() - timedelta(days=1))
         result = expire_subscriptions()
@@ -590,7 +591,7 @@ class ExpireSubscriptionsTests(TestCase):
         self.assertEqual(result["expired"], 1)
 
     def test_future_expiry_stays_active(self):
-        from core.tasks import expire_subscriptions
+        from billing.tasks import expire_subscriptions
 
         sub = self._sub(SubscriptionStatus.ACTIVE, timezone.now() + timedelta(days=10))
         expire_subscriptions()
@@ -598,7 +599,7 @@ class ExpireSubscriptionsTests(TestCase):
         self.assertEqual(sub.status, SubscriptionStatus.ACTIVE)
 
     def test_running_prefs_expired_when_sub_dies(self):
-        from core.tasks import expire_subscriptions
+        from billing.tasks import expire_subscriptions
 
         self._sub(SubscriptionStatus.ACTIVE, timezone.now() - timedelta(days=1))
         pref = Preference.objects.create(
@@ -610,7 +611,7 @@ class ExpireSubscriptionsTests(TestCase):
         self.assertEqual(result["prefs_expired"], 1)
 
     def test_running_prefs_kept_when_other_live_sub(self):
-        from core.tasks import expire_subscriptions
+        from billing.tasks import expire_subscriptions
 
         self._sub(SubscriptionStatus.ACTIVE, timezone.now() - timedelta(days=1))
         self._sub(SubscriptionStatus.ACTIVE, timezone.now() + timedelta(days=10))
@@ -658,9 +659,9 @@ class RenewalTests(TestCase):
         )
         return pref
 
-    @patch("core.payments.subscriptions.crawl_and_assess_preference")
+    @patch("billing.services.crawl_and_assess_preference")
     def test_lapse_then_renew_resumes_and_crawls(self, crawl):
-        from core.tasks import expire_subscriptions
+        from billing.tasks import expire_subscriptions
 
         Subscription.objects.create(
             profile=self.profile,
@@ -683,7 +684,7 @@ class RenewalTests(TestCase):
         self.assertEqual(pref.status, PreferenceStatus.RUNNING)
         crawl.delay.assert_called_once_with(pref.id)
 
-    @patch("core.payments.subscriptions.crawl_and_assess_preference")
+    @patch("billing.services.crawl_and_assess_preference")
     def test_renew_on_smaller_plan_resumes_newest_up_to_limit(self, crawl):
         old = self._expired_pref("old", updated_days_ago=5)
         newest = self._expired_pref("newest", updated_days_ago=0)
@@ -697,7 +698,7 @@ class RenewalTests(TestCase):
         self.assertEqual(statuses[old.id], PreferenceStatus.EXPIRED)
         crawl.delay.assert_called_once_with(newest.id)
 
-    @patch("core.payments.subscriptions.crawl_and_assess_preference")
+    @patch("billing.services.crawl_and_assess_preference")
     def test_whitelist_resumes_all(self, crawl):
         self.profile.whitelist = True
         self.profile.save()
@@ -711,7 +712,7 @@ class RenewalTests(TestCase):
         )
         self.assertEqual(crawl.delay.call_count, 2)
 
-    @patch("core.payments.subscriptions.crawl_and_assess_preference")
+    @patch("billing.services.crawl_and_assess_preference")
     def test_upgrade_resumes_leftovers_into_new_slots(self, crawl):
         now = timezone.now()
         old_sub = Subscription.objects.create(
@@ -733,7 +734,7 @@ class RenewalTests(TestCase):
         self.assertEqual(running.status, PreferenceStatus.RUNNING)
         crawl.delay.assert_called_once_with(leftover.id)
 
-    @patch("core.payments.subscriptions.crawl_and_assess_preference")
+    @patch("billing.services.crawl_and_assess_preference")
     def test_admin_activate_resumes_expired(self, crawl):
         admin_user = User.objects.create_superuser("a", "a@example.com", "secret")
         self.client.force_login(admin_user)
@@ -842,7 +843,7 @@ class ProrateUpgradeTests(TestCase):
             replaces=sub,
             amount_paid=quote["charge"],
         )
-        with patch("core.payments.subscriptions.crawl_and_assess_preference"):
+        with patch("billing.services.crawl_and_assess_preference"):
             activate_subscription(new)
         new.refresh_from_db()
         actual = (new.expires_at - timezone.now()).total_seconds()
@@ -862,7 +863,7 @@ class ProrateUpgradeTests(TestCase):
             status=SubscriptionStatus.PENDING,
             amount_paid=500000,
         )
-        with patch("core.payments.subscriptions.crawl_and_assess_preference"):
+        with patch("billing.services.crawl_and_assess_preference"):
             activate_subscription(sub)
         sub.refresh_from_db()
         elapsed = (sub.expires_at - timezone.now()).total_seconds()

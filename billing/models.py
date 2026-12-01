@@ -1,9 +1,8 @@
 from django.core.validators import MinValueValidator
 from django.db import models
 
+from billing.consts import OPEN_TO_WORK_DISCOUNT, SubscriptionStatus
 from core.models import BaseModel
-
-OPEN_TO_WORK_DISCOUNT = 15000
 
 
 def effective_price(plan, profile, cheapest_id=None):
@@ -38,14 +37,6 @@ class Plan(BaseModel):
 
     def __str__(self):
         return f"{self.name} (Rp {self.price:,})"
-
-
-class SubscriptionStatus(models.TextChoices):
-    PENDING = "PENDING", "Pending"
-    ACTIVE = "ACTIVE", "Active"
-    EXPIRED = "EXPIRED", "Expired"
-    CANCELLED = "CANCELLED", "Cancelled"
-    REPLACED = "REPLACED", "Replaced"
 
 
 class Subscription(BaseModel):

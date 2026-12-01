@@ -11,7 +11,7 @@ import {
 } from "@/features/assessments/hooks"
 import { AssessmentDetail } from "@/features/assessments/components/assessment-detail"
 import { STATUS_LABEL, STATUS_VARIANT } from "@/features/assessments/consts"
-import type { AssessmentsSearch } from "@/routes/assessments.index"
+import type { AssessmentsSearch } from "@/features/assessments/types"
 
 export const Route = createFileRoute("/assessments/$id")({
   head: () => ({ meta: [{ title: "Detail Loker — cariinkerja.id" }] }),

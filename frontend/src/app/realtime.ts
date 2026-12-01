@@ -2,11 +2,9 @@ import { useCallback, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 
-import { getToken } from "@/features/auth/api";
+import { API_BASE, getToken } from "@/lib/api";
 
 export type UserEvent = { event: string; [key: string]: unknown };
-
-const API_BASE = `${import.meta.env.VITE_API_URL ?? ""}/api/v1`;
 
 export function useUserEvents(handler: (e: UserEvent) => void) {
   useEffect(() => {

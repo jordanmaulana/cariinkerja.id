@@ -12,11 +12,12 @@ from rest_framework.test import APIClient
 from jobs.consts import JobType, RemoteOption
 from jobs.url_builders import build_crawl_urls
 from profiles.consts import Status
-from profiles.methods import _flatten_apify_item, crawl_and_ingest_linkedin
 from profiles.models import Preference, Profile
 from profiles.services import (
     LinkedInIngest,
+    _flatten_apify_item,
     _truncate_for_llm,
+    crawl_and_ingest_linkedin,
     ingest_linkedin,
     render_full_profile,
 )
@@ -496,6 +497,74 @@ class PreferenceQualityGateTests(TestCase):
         self.assertEqual(resp.status_code, 302)
         self.pref.refresh_from_db()
         self.assertEqual(self.pref.status, Status.RUNNING)
+
+
+@override_settings(STORAGES=_TEST_STORAGES)
+class PreferenceCrawlNowViewTests(TestCase):
+    def setUp(self):
+        self.admin = User.objects.create_superuser(
+            username="admin", email="admin@x.com", password="x"
+        )
+        u = User.objects.create_user(username="u", email="u@x.com", password="x")
+        self.profile = Profile.objects.create(user=u)
+        self.pref = Preference.objects.create(
+            profile=self.profile,
+            title="Senior Dev",
+            status=Status.RUNNING,
+            crawl_urls=["https://listing.test/q=dev"],
+        )
+        self.url = reverse("preference_crawl_now", kwargs={"pk": self.pref.pk})
+
+    def test_queues_crawl_with_reassess_opted_in(self):
+        self.client.force_login(self.admin)
+        with patch("profiles.views.crawl_and_assess_preference.delay") as m:
+            resp = self.client.post(self.url)
+        self.assertRedirects(
+            resp, reverse("preference_detail", kwargs={"pk": self.pref.pk})
+        )
+        m.assert_called_once_with(self.pref.id, reassess_existing=True)
+
+    def test_empty_crawl_urls_and_title_does_not_queue(self):
+        self.pref.crawl_urls = []
+        self.pref.title = ""
+        self.pref.save(update_fields=["crawl_urls", "title", "updated_on"])
+        self.client.force_login(self.admin)
+        with patch("profiles.views.crawl_and_assess_preference.delay") as m:
+            resp = self.client.post(self.url, follow=True)
+        m.assert_not_called()
+        self.assertContains(resp, "no crawl_urls")
+
+    def test_merges_built_urls_keeping_manual(self):
+        built = build_crawl_urls("Senior Dev")
+        manual = "https://listing.test/q=dev"
+        self.pref.crawl_urls = [manual, built[0]]
+        self.pref.save(update_fields=["crawl_urls", "updated_on"])
+        self.client.force_login(self.admin)
+        with patch("profiles.views.crawl_and_assess_preference.delay") as m:
+            self.client.post(self.url)
+        self.pref.refresh_from_db()
+        self.assertEqual(self.pref.crawl_urls, [manual, *built])
+        m.assert_called_once_with(self.pref.id, reassess_existing=True)
+
+    def test_empty_urls_with_title_fills_and_queues(self):
+        self.pref.crawl_urls = []
+        self.pref.save(update_fields=["crawl_urls", "updated_on"])
+        self.client.force_login(self.admin)
+        with patch("profiles.views.crawl_and_assess_preference.delay") as m:
+            self.client.post(self.url)
+        self.pref.refresh_from_db()
+        self.assertEqual(self.pref.crawl_urls, build_crawl_urls("Senior Dev"))
+        m.assert_called_once_with(self.pref.id, reassess_existing=True)
+
+    def test_requires_superuser(self):
+        self.client.force_login(
+            User.objects.create_user(username="plain", email="p@x.com", password="x")
+        )
+        with patch("profiles.views.crawl_and_assess_preference.delay") as m:
+            resp = self.client.post(self.url)
+        self.assertEqual(resp.status_code, 302)
+        self.assertIn("/login/", resp["Location"])
+        m.assert_not_called()
 
 
 class PrepareForPaymentTests(TestCase):
@@ -1053,12 +1122,12 @@ class FlattenApifyItemTests(TestCase):
         self.assertIn("Skills: Python, Go, SQL", raw)
 
     def test_missing_skills_key_warns(self):
-        with self.assertLogs("profiles.methods", level="WARNING") as logs:
+        with self.assertLogs("profiles.services", level="WARNING") as logs:
             _flatten_apify_item({"fullName": "Jane"})
         self.assertIn("no skills", logs.output[0])
 
     def test_present_but_empty_skills_warns(self):
-        with self.assertLogs("profiles.methods", level="WARNING"):
+        with self.assertLogs("profiles.services", level="WARNING"):
             _flatten_apify_item({"fullName": "Jane", "skills": []})
 
 
@@ -1113,7 +1182,7 @@ class SkillsParityTests(TestCase):
         profile.refresh_from_db()
         self.assertTrue(profile.full_profile.endswith("Skills\nPython, Django"))
 
-    @patch("profiles.methods.ApifyClient")
+    @patch("profiles.services.ApifyClient")
     @patch("profiles.services.OpenAI")
     def test_apify_path_renders_canonical_block(self, openai_cls, apify_cls):
         openai_cls.return_value = _mock_openai(self._parsed())
@@ -1130,7 +1199,7 @@ class SkillsParityTests(TestCase):
         profile.refresh_from_db()
         self.assertTrue(profile.full_profile.endswith("Skills\nPython, Django"))
 
-    @patch("profiles.methods.ApifyClient")
+    @patch("profiles.services.ApifyClient")
     @patch("profiles.services.OpenAI")
     def test_both_paths_agree_byte_for_byte(self, openai_cls, apify_cls):
         openai_cls.return_value = _mock_openai(self._parsed())

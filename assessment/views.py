@@ -7,8 +7,8 @@ from django.views import View
 from assessment.consts import Status
 from assessment.models import Assessment
 from assessment.tasks import reassess_assessment
+from core.mixins import SuperuserRequiredMixin
 from core.realtime import publish, user_channel
-from core.views import SuperuserRequiredMixin
 
 
 class AssessmentListView(SuperuserRequiredMixin, View):

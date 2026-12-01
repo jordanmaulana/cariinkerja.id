@@ -4,7 +4,8 @@ from datetime import timedelta
 from django.utils import timezone
 
 from assessment.tasks import crawl_and_assess_preference
-from billing.models import Subscription, SubscriptionStatus
+from billing.consts import SubscriptionStatus
+from billing.models import Subscription
 from billing.upgrades import prorate_upgrade
 from core.realtime import publish, user_channel
 from jobs.url_builders import build_crawl_urls

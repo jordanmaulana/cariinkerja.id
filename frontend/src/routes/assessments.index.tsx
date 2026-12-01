@@ -1,8 +1,9 @@
 import { useMemo, useState, type ReactNode } from "react"
-import { Link, createFileRoute, useNavigate } from "@tanstack/react-router"
+import { createFileRoute, useNavigate } from "@tanstack/react-router"
 import { useQuery } from "@tanstack/react-query"
 import { ListFilter, Search } from "lucide-react"
 
+import { WaitingPaymentBanner } from "@/features/billing/components/waiting-payment-banner"
 import { useHasWaitingPayment } from "@/features/billing/hooks"
 import { listPreferences } from "@/features/preferences/api"
 import { Button } from "@/components/ui/button"
@@ -44,25 +45,17 @@ import {
   type JobType,
   type RemoteOption,
 } from "@/features/jobs/consts"
-import { CheckboxGroup } from "@/features/preferences/components/preference-form"
+import { CheckboxGroup } from "@/components/ui/checkbox-group"
 import { AssessmentsTable } from "@/features/assessments/components/assessments-table"
-import type { AssessmentStatus } from "@/features/assessments/types"
+import type {
+  AssessmentStatus,
+  AssessmentsSearch,
+} from "@/features/assessments/types"
 import {
   ASSESSMENT_STATUSES,
   STATUS_HINT,
   STATUS_LABEL,
 } from "@/features/assessments/consts"
-
-export type AssessmentsSearch = {
-  status?: AssessmentStatus[]
-  status_all?: boolean
-  job_type?: JobType[]
-  remote_option?: RemoteOption[]
-  min_score?: number
-  q?: string
-  preference?: string
-  page?: number
-}
 
 export const Route = createFileRoute("/assessments/")({
   head: () => ({ meta: [{ title: "Loker Tersedia — cariinkerja.id" }] }),
@@ -243,21 +236,7 @@ function AssessmentsPage() {
       </div>
 
       {hasWaitingPayment && (
-        <Card className="border-primary/40 bg-primary/5">
-          <CardHeader className="flex-row items-center justify-between gap-3">
-            <div className="space-y-1">
-              <CardTitle className="text-base">
-                Menunggu pembayaran
-              </CardTitle>
-              <CardDescription>
-                Pilih paket untuk lanjut crawl loker.
-              </CardDescription>
-            </div>
-            <Button asChild size="sm">
-              <Link to="/plans">Pilih paket</Link>
-            </Button>
-          </CardHeader>
-        </Card>
+        <WaitingPaymentBanner description="Pilih paket untuk lanjut crawl loker." />
       )}
 
       <Card>

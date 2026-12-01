@@ -16,7 +16,7 @@ from django.utils import timezone
 from assessment.consts import Status as AssessmentStatus
 from assessment.models import Assessment
 from assessment.services import assess, check_relevance
-from billing.models import SubscriptionStatus
+from billing.consts import SubscriptionStatus
 from core.notifications.email import send_email
 from core.realtime import publish, user_channel
 from jobs.models import Job

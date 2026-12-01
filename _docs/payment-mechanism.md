@@ -17,10 +17,10 @@ alone.
 | Concern | Path |
 |---|---|
 | Mayar HTTP adapter | `core/payments/mayar.py` |
-| Activation / cancellation | `core/payments/subscriptions.py` |
+| Activation / cancellation | `billing/services.py` |
 | Models, pricing | `billing/models.py` |
 | Upgrade proration | `billing/upgrades.py` |
-| Celery polling | `core/tasks.py` |
+| Celery polling | `billing/tasks.py` |
 | REST: checkout, plans, me, stream, upgrade-quote, cancel, recheck | `api/v1/billing_api.py` |
 | REST: Mayar webhook | `api/v1/payments_api.py` |
 | Routes | `api/v1/urls.py` |
@@ -31,7 +31,7 @@ alone.
 
 **The keystone:** every path that can mark a payment paid — webhook, two pollers, manual
 recheck — calls the **same idempotent** `activate_subscription()` in
-`core/payments/subscriptions.py`. That single property makes the redundant reliability
+`billing/services.py`. That single property makes the redundant reliability
 paths safe.
 
 ---
@@ -269,7 +269,7 @@ Status codes: 401 bad token, 400 no ids, 404 unknown sub, 502 status re-fetch fa
 
 ---
 
-## 7. Activation — `core/payments/subscriptions.py`
+## 7. Activation — `billing/services.py`
 
 **The convergence point. Idempotent.**
 
@@ -420,7 +420,7 @@ All converge on the idempotent `activate_subscription`.
 
 ### (1) Webhook — primary, instant (§6).
 
-### (2) Post-checkout poll — `poll_subscription_after_checkout` (`core/tasks.py`)
+### (2) Post-checkout poll — `poll_subscription_after_checkout` (`billing/tasks.py`)
 Self-rescheduling, kicked off at checkout (`countdown=30`):
 - stop if sub left PENDING, if no `payment_ref`, or if past `created_on + 10min` window.
 - `get_payment_status` → paid → activate & stop; failed → cancel & stop; pending →
@@ -428,7 +428,7 @@ Self-rescheduling, kicked off at checkout (`countdown=30`):
 - `MayarError` → `self.retry(countdown=30, max_retries=None)` (retry until window closes).
 - Constants: `CHECKOUT_POLL_INTERVAL_SECONDS=30`, `CHECKOUT_POLL_WINDOW_MINUTES=10`.
 
-### (3) Periodic sweep — `poll_pending_subscriptions` (`core/tasks.py`)
+### (3) Periodic sweep — `poll_pending_subscriptions` (`billing/tasks.py`)
 Long-tail net. All PENDING subs created within `POLL_WINDOW_HOURS=48` with a `payment_ref`;
 each → `get_payment_status` → activate / cancel; returns
 `{activated, cancelled, errors}`. **Schedule via Django admin** (django_celery_beat

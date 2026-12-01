@@ -76,14 +76,14 @@ and `today`. The landing page shows the same live numbers.
 | Asset | Path | Notes |
 |---|---|---|
 | Open Graph image | [og-image.png](og-image.png) | 1200×630; also works as a generic promo card. |
-| Logo / icons | `frontend/public/favicon.svg`, `icon-512.png`, `assets/launch/cariinkerja-icon.svg` | "92" score ring |
+| Logo / icons | `frontend/public/favicon.svg`, `icon-512.png`, `_docs/launch/cariinkerja-icon.svg` | "92" score ring |
 | Testimonial photos | `frontend/src/assets/testimonial-*.jpg` | Use only with their exact quotes. |
 | 30 s ad | `ads/remotion/out/cariinkerja-ad.mp4` (+ `out/stills/`) | 9:16, rendered **silent**. Jordan records the voice-over himself. The cloned-voice guide track (`remotion/public/vo.wav`) must **never** ship (CC-BY-NC weights). |
 | Video template | `ads/remotion/` | Scenes: Hook, Pain, Turn, How, Payoff, CTA, plus brand components. Re-skin it for new scripts. See `ads/README.md`. |
 | Founder voice analysis | `ads/voice-profile.md` | Rules for writing scripts in Jordan's voice. |
 | Pitch deck | `_docs/pitch/pitch-deck.html` / `.pdf` | Investor-facing, June 2026. Off-brand styling and stale pricing/sources. Mine it for narrative only. |
 | Raw founder videos | `/Volumes/ssd/videos` (outside the repo) | Source footage for cut-downs. |
-| Product Hunt kit | `producthunt.md`, `assets/launch/` | Taglines are reusable; the description and pricing are stale (§8). |
+| Product Hunt kit | `_docs/launch/` (`producthunt.md` + icons) | Taglines are reusable; the description and pricing are stale (§8). |
 
 ---
 
@@ -128,7 +128,7 @@ Hard rules. Breaking one makes the post wrong or off-brand.
 
 ## 8. Known gaps & stale claims elsewhere
 
-### Gaps to close before running paid ads (`todo.md`)
+### Gaps to close before running paid ads (`_docs/launch/todo.md`)
 - Privacy policy (`/privasi`) and T&C (`/syarat`) exist as **drafts**: the founder must review them before running ads. Still no cookie banner.
 - No sticky mobile CTA.
 

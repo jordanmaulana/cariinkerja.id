@@ -1,14 +1,9 @@
-from datetime import timedelta
-
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
 from core.models import BaseModel
-from profiles.consts import Status
-
-# A CV user may change their CV text once per this window (each change = 1 LLM call).
-CV_EDIT_COOLDOWN = timedelta(days=1)
+from profiles.consts import CV_EDIT_COOLDOWN, Status
 
 
 class Profile(BaseModel):

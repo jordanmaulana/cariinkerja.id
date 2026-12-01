@@ -8,8 +8,13 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views import View
 
-from core.views import SuperuserRequiredMixin
-from profiles.models import Profile
+from assessment.tasks import crawl_and_assess_preference
+from core.mixins import SuperuserRequiredMixin
+from core.realtime import publish, user_channel
+from jobs.scrapers import scraper_for_url
+from jobs.url_builders import build_crawl_urls
+from profiles.consts import Status
+from profiles.models import Preference, Profile
 from profiles.services import ingest_linkedin
 from profiles.tasks import crawl_linkedin_for_profile
 
@@ -175,3 +180,188 @@ class ProfileRegenerateFullProfileView(SuperuserRequiredMixin, View):
 
         messages.success(request, "Full profile regenerated from stored raw.")
         return redirect("profile_detail", pk=profile.pk)
+
+
+class PreferenceListView(SuperuserRequiredMixin, View):
+    def get(self, request):
+        selected_status = request.GET.get("status") or ""
+        qs = Preference.objects.select_related("profile").order_by("-created_on")
+        if selected_status and selected_status in Status.values:
+            qs = qs.filter(status=selected_status)
+
+        paginator = Paginator(qs, 20)
+        preferences = paginator.get_page(request.GET.get("page", 1))
+
+        counts_rows = Preference.objects.values("status").annotate(count=Count("id"))
+        counts_by_status = {row["status"]: row["count"] for row in counts_rows}
+        status_tabs = [
+            {"value": value, "label": label, "count": counts_by_status.get(value, 0)}
+            for value, label in Status.choices
+        ]
+        total_count = sum(counts_by_status.values())
+
+        context = {
+            "preferences": preferences,
+            "status_tabs": status_tabs,
+            "selected_status": selected_status,
+            "total_count": total_count,
+        }
+        return render(request, "preferences/list.html", context)
+
+
+class PreferenceDetailView(SuperuserRequiredMixin, View):
+    def _get(self, pk):
+        return get_object_or_404(
+            Preference.objects.select_related("profile__user"), pk=pk
+        )
+
+    def _render(self, request, pref):
+        qs = pref.assessments.select_related("job").order_by("-created_on")
+        page_obj = Paginator(qs, 20).get_page(request.GET.get("page", 1))
+        return render(
+            request,
+            "preferences/detail.html",
+            {
+                "preference": pref,
+                "profile": pref.profile,
+                "status_choices": Status.choices,
+                "crawl_urls_text": "\n".join(pref.crawl_urls or []),
+                "assessments": page_obj,
+            },
+        )
+
+    def get(self, request, pk):
+        pref = self._get(pk)
+        return self._render(request, pref)
+
+    def post(self, request, pk):
+        pref = self._get(pk)
+        raw_urls = request.POST.get("crawl_urls", "")
+        urls = [line.strip() for line in raw_urls.splitlines() if line.strip()]
+        status = request.POST.get("status", "").strip()
+        override_quality = request.POST.get("override_quality_gate") == "1"
+
+        validator = URLValidator()
+        for url in urls:
+            try:
+                validator(url)
+            except ValidationError:
+                messages.error(request, f"Invalid URL: {url}")
+                return self._render(request, pref)
+            if scraper_for_url(url)[0] is None:
+                messages.error(
+                    request,
+                    f"No scraper available for URL: {url}",
+                )
+                return self._render(request, pref)
+
+        if status not in Status.values:
+            messages.error(request, "Invalid status.")
+            return self._render(request, pref)
+
+        moving_to_running = pref.status != Status.RUNNING and status == Status.RUNNING
+        if (
+            moving_to_running
+            and not pref.profile.linkedin_quality_ok
+            and not override_quality
+        ):
+            reason = pref.profile.linkedin_quality_reason or "no reason recorded"
+            messages.error(
+                request,
+                f"LinkedIn marked sparse: {reason}. Re-ingest the profile or "
+                "tick 'Override quality gate' to proceed.",
+            )
+            return self._render(request, pref)
+
+        with transaction.atomic():
+            pref.crawl_urls = urls
+            pref.status = status
+            pref.save(
+                update_fields=[
+                    "crawl_urls",
+                    "status",
+                    "updated_on",
+                ]
+            )
+
+        user_id = getattr(getattr(pref.profile, "user", None), "id", None)
+        if user_id is not None:
+            publish(
+                user_channel(user_id),
+                {
+                    "event": "preference.status_changed",
+                    "preference_id": pref.id,
+                    "status": pref.status,
+                },
+            )
+
+        messages.success(request, "Preference updated.")
+        return redirect("preference_detail", pk=pref.pk)
+
+
+class PreferenceCrawlNowView(SuperuserRequiredMixin, View):
+    def post(self, request, pk):
+        pref = get_object_or_404(Preference, pk=pk)
+        # Merge in the standard URL set (boards added since the preference was
+        # created) while keeping any hand-added URLs. Saved before .delay() so
+        # the worker reads the merged list.
+        saved = pref.crawl_urls or []
+        added = [
+            u
+            for u in build_crawl_urls(pref.title, pref.job_type, pref.remote_option)
+            if u not in saved
+        ]
+        if added:
+            pref.crawl_urls = saved + added
+            pref.save(update_fields=["crawl_urls", "updated_on"])
+        if not pref.crawl_urls:
+            messages.error(
+                request,
+                "Preference has no crawl_urls and no title — fill one first.",
+            )
+        else:
+            crawl_and_assess_preference.delay(pref.id, reassess_existing=True)
+            note = f" (added {len(added)} new crawl URL(s))" if added else ""
+            messages.success(
+                request,
+                f"Queued crawl + assessment for {pref}{note}. "
+                "Jobs already assessed for this preference will be re-assessed.",
+            )
+        return redirect("preference_detail", pk=pref.pk)
+
+
+class PreferenceRegenerateUrlsView(SuperuserRequiredMixin, View):
+    def post(self, request, pk):
+        pref = get_object_or_404(Preference, pk=pk)
+        urls = build_crawl_urls(pref.title, pref.job_type, pref.remote_option)
+        if not urls:
+            messages.error(request, "Preference has no title — cannot regenerate.")
+            return redirect("preference_detail", pk=pref.pk)
+        pref.crawl_urls = urls
+        pref.save(update_fields=["crawl_urls", "updated_on"])
+        messages.success(request, f"Regenerated {len(urls)} crawl URL(s).")
+        return redirect("preference_detail", pk=pref.pk)
+
+
+class PreferenceRegenerateAllUrlsView(SuperuserRequiredMixin, View):
+    def post(self, request):
+        updated = 0
+        skipped = 0
+        to_update = []
+        for pref in Preference.objects.all():
+            urls = build_crawl_urls(pref.title, pref.job_type, pref.remote_option)
+            if not urls:
+                skipped += 1
+                continue
+            pref.crawl_urls = urls
+            to_update.append(pref)
+            updated += 1
+        if to_update:
+            with transaction.atomic():
+                Preference.objects.bulk_update(to_update, ["crawl_urls", "updated_on"])
+        messages.success(
+            request,
+            f"Regenerated crawl URLs for {updated} preference(s)"
+            + (f"; skipped {skipped} without a title." if skipped else "."),
+        )
+        return redirect("preference_list")

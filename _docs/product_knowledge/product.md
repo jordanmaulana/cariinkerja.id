@@ -332,7 +332,7 @@ Recorded as fact, not as a task list. Verify against the code before repeating a
 - [marketing-playbook.md](marketing-playbook.md) — audiences, content pillars, proof, guardrails.
 - `CLAUDE.md` — architecture, stack, conventions, commands.
 - [`_docs/payment-mechanism.md`](../payment-mechanism.md) — the billing and subscription flow in full technical detail.
-- `about.md` / `README.md` / `producthunt.md` (repo root) — public-facing narrative (see §8 first).
+- `about.md` (this folder) / `README.md` (repo root) / `_docs/launch/producthunt.md` — public-facing narrative (see §8 first).
 - `beforeyoubuy.md` (repo root) — the customer-facing ethos, source of the sign-in checklist.
 
 ---

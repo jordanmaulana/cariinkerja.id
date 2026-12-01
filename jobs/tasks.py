@@ -6,6 +6,7 @@ from celery import shared_task
 from django.utils import timezone
 
 from core.notifications.discord import send_discord_message
+from jobs.consts import Source
 from jobs.models import CrawlHealthTarget, Job
 from jobs.scrapers import (
     dealls,
@@ -39,11 +40,11 @@ class _LogCapture(logging.Handler):
 
 
 SCRAPERS = {
-    CrawlHealthTarget.SOURCE_LINKEDIN: linkedin.crawl,
-    CrawlHealthTarget.SOURCE_DEALLS: dealls.crawl,
-    CrawlHealthTarget.SOURCE_HIMALAYAS: himalayas.crawl,
-    CrawlHealthTarget.SOURCE_JOBICY: jobicy.crawl,
-    CrawlHealthTarget.SOURCE_WORKABLE: workable.crawl,
+    Source.LINKEDIN: linkedin.crawl,
+    Source.DEALLS: dealls.crawl,
+    Source.HIMALAYAS: himalayas.crawl,
+    Source.JOBICY: jobicy.crawl,
+    Source.WORKABLE: workable.crawl,
 }
 
 

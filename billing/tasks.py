@@ -6,16 +6,14 @@ from datetime import timedelta
 from celery import shared_task
 from django.utils import timezone
 
-from billing.models import Subscription, SubscriptionStatus
+from billing.consts import SubscriptionStatus
+from billing.models import Subscription
+from billing.services import activate_subscription, cancel_pending_subscription
 from core.payments.mayar import (
     FAILED_STATUSES,
     PAID_STATUSES,
     MayarError,
     get_payment_status,
-)
-from core.payments.subscriptions import (
-    activate_subscription,
-    cancel_pending_subscription,
 )
 
 logger = logging.getLogger(__name__)
@@ -24,8 +22,13 @@ POLL_WINDOW_HOURS = 48
 CHECKOUT_POLL_WINDOW_MINUTES = 10
 CHECKOUT_POLL_INTERVAL_SECONDS = 30
 
+# ponytail: task names pinned to their old module path. Prod beat rows
+# (PeriodicTask.task, edited in admin, no migration) and countdown messages
+# already in Redis use "core.tasks.*"; renaming orphans them silently. Drop the
+# pin only together with a data migration rewriting PeriodicTask.task.
 
-@shared_task
+
+@shared_task(name="core.tasks.poll_pending_subscriptions")
 def poll_pending_subscriptions():
     cutoff = timezone.now() - timedelta(hours=POLL_WINDOW_HOURS)
     qs = Subscription.objects.filter(
@@ -58,7 +61,7 @@ def poll_pending_subscriptions():
     return {"activated": activated, "cancelled": cancelled, "errors": errors}
 
 
-@shared_task
+@shared_task(name="core.tasks.expire_subscriptions")
 def expire_subscriptions():
     """Flip ACTIVE subscriptions past their expires_at to EXPIRED.
 
@@ -98,7 +101,7 @@ def expire_subscriptions():
     return {"expired": expired, "prefs_expired": prefs_expired}
 
 
-@shared_task(bind=True)
+@shared_task(bind=True, name="core.tasks.poll_subscription_after_checkout")
 def poll_subscription_after_checkout(self, subscription_id: str):
     """Aggressively poll Mayar for a single subscription post-checkout.
 

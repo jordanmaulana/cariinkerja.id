@@ -23,7 +23,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { logout } from "@/features/auth/api";
-import { DiscordMark } from "@/features/landing/components/brand-marks";
+import { DiscordMark } from "@/components/brand/brand-marks";
 import { tokenAtom, userAtom } from "@/features/auth/state";
 import { cn } from "@/lib/utils";
 

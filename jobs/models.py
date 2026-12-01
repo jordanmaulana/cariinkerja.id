@@ -1,25 +1,12 @@
 from django.db import models
 
 from core.models import BaseModel, make_object_id
-from jobs.consts import JobType, RemoteOption
+from jobs.consts import JobType, RemoteOption, Source
 
 
 class CrawlHealthTarget(BaseModel):
-    SOURCE_LINKEDIN = "linkedin"
-    SOURCE_DEALLS = "dealls"
-    SOURCE_HIMALAYAS = "himalayas"
-    SOURCE_JOBICY = "jobicy"
-    SOURCE_WORKABLE = "workable"
-    SOURCE_CHOICES = [
-        (SOURCE_LINKEDIN, "LinkedIn"),
-        (SOURCE_DEALLS, "Dealls"),
-        (SOURCE_HIMALAYAS, "Himalayas"),
-        (SOURCE_JOBICY, "Jobicy"),
-        (SOURCE_WORKABLE, "Workable"),
-    ]
-
     label = models.CharField(max_length=120)
-    source = models.CharField(max_length=20, choices=SOURCE_CHOICES)
+    source = models.CharField(max_length=20, choices=Source.choices)
     url = models.URLField(max_length=500)
     is_active = models.BooleanField(default=True)
 

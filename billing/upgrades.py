@@ -2,7 +2,8 @@ from datetime import timedelta
 
 from django.utils import timezone
 
-from billing.models import Subscription, SubscriptionStatus, effective_price
+from billing.consts import SubscriptionStatus
+from billing.models import Subscription, effective_price
 
 
 def prorate_upgrade(old_sub, new_plan, now):

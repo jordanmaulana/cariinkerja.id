@@ -13,7 +13,7 @@ exists. Quotes are **verbatim**; each one names its source file so it can be re-
 - Sources:
   - `frontend/src/components/brand/logo-mark.tsx` (component)
   - `frontend/public/favicon.svg` (adds a small "/ 100" and a purple four-point sparkle)
-  - `assets/launch/cariinkerja-icon.svg` + `-240.png` (Product Hunt icon)
+  - `_docs/launch/cariinkerja-icon.svg` + `-240.png` (Product Hunt icon)
   - `frontend/public/icon-192.png`, `icon-512.png`, `apple-touch-icon.png`
 - **Lockup:** logo mark + the wordmark "cariinkerja" with ".id" at 60% opacity.
 - **Spelling:** always lowercase **cariinkerja.id** in copy. (Older `producthunt.md` uses "Cariinkerja".)

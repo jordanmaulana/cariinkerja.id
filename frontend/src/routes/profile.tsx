@@ -2,9 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CvEditor } from "@/features/auth/components/cv-editor";
-import { ProfileSourceCard } from "@/features/auth/components/profile-source-card";
-import { useProfile } from "@/features/auth/hooks";
+import { CvEditor } from "@/features/profile/components/cv-editor";
+import { ProfileSourceCard } from "@/features/profile/components/profile-source-card";
+import { useProfile } from "@/features/profile/hooks";
 
 export const Route = createFileRoute("/profile")({
   head: () => ({ meta: [{ title: "Profil — cariinkerja.id" }] }),

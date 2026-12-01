@@ -21,7 +21,7 @@ import { ScoreDistribution } from "@/features/dashboard/components/score-distrib
 import { StatCard } from "@/features/dashboard/components/stat-card"
 import { StatusBreakdown } from "@/features/dashboard/components/status-breakdown"
 import { TrendChart } from "@/features/dashboard/components/trend-chart"
-import { WaitingPaymentBanner } from "@/features/dashboard/components/waiting-payment-banner"
+import { WaitingPaymentBanner } from "@/features/billing/components/waiting-payment-banner"
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({ meta: [{ title: "Dashboard — cariinkerja.id" }] }),

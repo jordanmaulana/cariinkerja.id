@@ -11,9 +11,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { updateCv } from "@/features/auth/api";
-import { formatDateTime } from "@/features/auth/components/profile-source-card";
-import type { ProfileMe } from "@/features/auth/types";
+import { updateCv } from "@/features/profile/api";
+import { formatDateTime } from "@/features/profile/utils";
+import type { ProfileMe } from "@/features/profile/types";
 
 // Mirror profiles/services.py RESUME_MIN_CHARS / RESUME_MAX_BYTES.
 const MIN_CHARS = 200;
